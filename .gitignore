@@ -25,3 +25,7 @@ Thumbs.db
 *.log
 *.tmp
 *.swp
+
+# ---- Results scratch ----
+results/**/scratch/
+human_feedback_rl.egg-info/

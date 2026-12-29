@@ -28,6 +28,15 @@ class CliffBinaryFeedback:
 
         # Action meanings: 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
         
+    def _fell(self, next_obs, reward):
+        """True if this step fell off the cliff.
+
+        Gymnasium sends the agent straight back to the start after a fall
+        (next_obs = 36, reward = -100), so next_obs is never a cliff state:
+        the fall shows up only in the reward.
+        """
+        return reward == -100 or next_obs in self.CLIFF_STATES
+
     def _get_row_col(self, state):
         """Convert state number to (row, col)"""
         return state // self.GRID_WIDTH, state % self.GRID_WIDTH
@@ -52,7 +61,7 @@ class CliffBinaryFeedback:
         # ============================================
         
         # Fell into cliff
-        if next_obs in self.CLIFF_STATES:
+        if self._fell(next_obs, reward):
             feedback = -1
         
         # Moving UP in goal column (going away from goal)
