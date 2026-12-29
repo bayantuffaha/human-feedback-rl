@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "human-feedback-rl"
+version = "0.2.0"
+description = "TAMER with synthetic and real-time human feedback: feedback structure, reaction delay, credit assignment, mistakes and fatigue"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<3",
+    "gymnasium>=1.4,<2",
+    "matplotlib>=3.8,<4",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+notebooks = ["jupyter", "ipykernel"]
+demo = ["streamlit>=1.50,<2", "pygame>=2.5,<3"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[tool.setuptools.packages.find]
+include = ["agents*", "feedback*", "humans*", "utils*", "experiments*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B905"]

@@ -7,11 +7,11 @@ class CliffMultilevelFeedback:
     Levels represent intensity of human reaction.
     """
     
-    def __init__(self, feedback_sparsity=2.0, include_step_cost=False):
+    def __init__(self, feedback_sparsity=1.0, include_step_cost=False):
         """
         Parameters:
         -----------
-        feedback_sparsity : float (0.0-2.0)
+        feedback_sparsity : float (0.0-1.0)
             Probability of giving feedback when applicable
         include_step_cost : bool
             If True, adds -0.1 per step 
@@ -28,6 +28,15 @@ class CliffMultilevelFeedback:
 
         # Action meanings: 0=UP, 1=RIGHT, 2=DOWN, 3=LEFT
         
+    def _fell(self, next_obs, reward):
+        """True if this step fell off the cliff.
+
+        Gymnasium sends the agent straight back to the start after a fall
+        (next_obs = 36, reward = -100), so next_obs is never a cliff state:
+        the fall shows up only in the reward.
+        """
+        return reward == -100 or next_obs in self.CLIFF_STATES
+
     def _get_row_col(self, state):
         """Convert state to (row, col)"""
         return state // self.GRID_WIDTH, state % self.GRID_WIDTH
@@ -54,7 +63,7 @@ class CliffMultilevelFeedback:
         # LEVEL -2.0: Very bad
         # ============================================
         
-        if next_obs in self.CLIFF_STATES:
+        if self._fell(next_obs, reward):
             feedback = -2.0
         
         elif (obs_row <= 2) and (next_row > obs_row) and (obs_col != 11):
@@ -103,6 +112,8 @@ class CliffMultilevelFeedback:
         if self.include_step_cost:
             feedback += -0.1
 
+        return feedback
+
 
 class CliffSparseMultilevelFeedback:
     """
@@ -132,11 +143,20 @@ class CliffSparseMultilevelFeedback:
         self.CLIFF_STATES = set(range(37, 47))
         self.GRID_WIDTH = 12
     
+    def _fell(self, next_obs, reward):
+        """True if this step fell off the cliff.
+
+        Gymnasium sends the agent straight back to the start after a fall
+        (next_obs = 36, reward = -100), so next_obs is never a cliff state:
+        the fall shows up only in the reward.
+        """
+        return reward == -100 or next_obs in self.CLIFF_STATES
+
     def _get_row_col(self, state):
         """Convert state to (row, col)"""
         return state // self.GRID_WIDTH, state % self.GRID_WIDTH
     
-    def compute(self, obs, action, next_obs, history=None):
+    def compute(self, obs, action, next_obs, reward=None, info=None, history=None):
         """
         Returns feedback in range [-2.0, +2.0]
         """
@@ -172,7 +192,7 @@ class CliffSparseMultilevelFeedback:
         # ============================================
         
         # Fell into cliff
-        if next_obs in self.CLIFF_STATES:
+        if self._fell(next_obs, reward):
             return -2.0
         
         # ============================================
@@ -194,7 +214,4 @@ class CliffSparseMultilevelFeedback:
         if self.include_step_cost:
             return -0.1
         
-        return 0.0      
-        
-
-        return feedback
+        return 0.0

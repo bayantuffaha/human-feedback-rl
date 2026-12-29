@@ -1,6 +1,9 @@
-numpy
-matplotlib
-gymnasium
-tqdm
+# Tested versions. Install with:  pip install -r requirements.txt
+numpy==2.6.0
+gymnasium==1.4.0
+matplotlib==3.11.2
+tqdm==4.70.2
+streamlit==1.69.0
+pygame==2.6.1
 jupyter
 ipykernel
